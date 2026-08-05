@@ -29,8 +29,15 @@ import java.util.Map;
 @RequestMapping("/api/customer")
 public class CustomerController {
 
+    // Backend-URL: fuer Wallet-/Kunden-Links, die weiterhin das Backend rendern
+    // (z.B. /karte/{customerId}/{cardId} inkl. Apple-/Google-Wallet-Buttons).
     @Value("${stempelkarte.base-url:http://localhost:8080}")
     private String baseUrl;
+
+    // Oeffentliche Frontend-URL (stampit-app.de). Wird in den Laden-Aushang-QR
+    // codiert, damit Kunden auf der React-Seite landen statt auf der Backend-URL.
+    @Value("${stempelkarte.public-url:http://localhost:5173}")
+    private String publicUrl;
 
     private final CustomerService customerService;
     private final CardService cardService;
@@ -104,7 +111,11 @@ public class CustomerController {
     @GetMapping(value = "/card/{cardId}/qr-shop", produces = MediaType.IMAGE_PNG_VALUE)
     public byte[] shopQr(@PathVariable String cardId) throws Exception {
         cardService.getById(cardId);
-        String landingUrl = baseUrl + "/karte-neu/" + cardId;
+        // GEAENDERT: zeigt jetzt auf die Frontend-Domain (React-Anmeldeseite)
+        // statt auf die Backend-URL. Der alte Backend-Pfad /karte-neu/{cardId}
+        // bleibt als Fallback bestehen, damit bereits gedruckte QR-Codes weiter
+        // funktionieren.
+        String landingUrl = publicUrl + "/karte-neu/" + cardId;
         var matrix = new QRCodeWriter().encode(landingUrl, BarcodeFormat.QR_CODE, 600, 600);
         var baos = new ByteArrayOutputStream();
         MatrixToImageWriter.writeToStream(matrix, "PNG", baos);

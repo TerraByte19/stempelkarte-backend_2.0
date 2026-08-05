@@ -15,6 +15,9 @@ spring:
 
 stempelkarte:
   base-url: ${APP_BASE_URL:https://stempelkarte-backend.onrender.com}
+  # Oeffentliche Frontend-URL fuer den Laden-Aushang-QR. Standard = eigene
+  # Domain. Ueberschreibbar per ENV PUBLIC_URL, falls sich die Domain aendert.
+  public-url: ${PUBLIC_URL:https://stampit-app.de}
   google:
     issuer-id: ${GOOGLE_ISSUER_ID:3388000000023146979}
     class-suffix: stempelkarte_class_v1

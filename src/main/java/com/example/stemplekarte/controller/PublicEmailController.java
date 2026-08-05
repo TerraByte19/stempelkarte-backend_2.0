@@ -5,6 +5,7 @@ import com.example.stemplekarte.repository.CustomerRepository;
 import com.example.stemplekarte.service.CustomerService;
 import com.example.stemplekarte.service.EmailService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -25,6 +26,11 @@ import java.net.URI;
 @Controller
 @RequestMapping("/mail")
 public class PublicEmailController {
+
+    // Frontend-URL: nach dem Bestaetigen wird auf die React-Karten-Seite
+    // (stampit-app.de/karte/...) weitergeleitet statt auf die Backend-HTML-Seite.
+    @Value("${stempelkarte.public-url:http://localhost:5173}")
+    private String publicUrl;
 
     private final CustomerRepository customerRepository;
     private final CustomerCardRepository customerCardRepository;
@@ -56,7 +62,7 @@ public class PublicEmailController {
 
         if (customerId != null && !customerId.isBlank() && cardId != null && !cardId.isBlank()) {
             return ResponseEntity.status(302)
-                    .location(URI.create("/karte/" + customerId + "/" + cardId))
+                    .location(URI.create(publicUrl + "/karte/" + customerId + "/" + cardId))
                     .body("");
         }
 

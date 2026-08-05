@@ -82,6 +82,14 @@ public class EmailService {
                 + "&customerId=" + customer.getId() + "&cardId=" + cardId;
         String deleteUrl  = baseUrl + "/mail/delete-request?c=" + customer.getId();
 
+        // Dev-Hilfe: Wenn kein echter Mailversand laeuft (lokal, MAIL_ENABLED=false),
+        // den Bestaetigungs-Link direkt ins Log schreiben — so kann man den Flow
+        // ohne Brevo bis zur Karte durchklicken. In Produktion (enabled=true)
+        // wird das NICHT geloggt.
+        if (!enabled) {
+            log.info("DEV Bestaetigungs-Link fuer {}: {}", customer.getEmail(), confirmUrl);
+        }
+
         String html = wrap(
                 shop,
                 "Hallo " + esc(customer.getName()) + ",",
